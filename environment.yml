@@ -1,0 +1,21 @@
+name: ADL_HW1
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch=2.1.0
+  - numpy
+  - pandas
+  - scikit-learn=1.5.1
+  - nltk=3.9.1
+  - matplotlib
+  - tqdm
+  - pip:
+      - transformers==4.50.0
+      - datasets==2.21.0
+      - accelerate==0.34.2
+      - evaluate
+      - gdown

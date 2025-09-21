@@ -1,0 +1,102 @@
+python -m src.build_hf_inputs \
+  --context dataset/context.json \
+  --train dataset/train.json \
+  --valid dataset/valid.json \
+  --out_dir data_hf
+
+
+
+ACCELERATE_MIXED_PRECISION=fp16 \
+python -m src.run_swag_no_trainer \
+  --model_name_or_path hfl/chinese-roberta-wwm-ext-large \
+  --train_file data_hf/mc_train.csv \
+  --validation_file data_hf/mc_valid.csv \
+  --max_seq_length 512 \
+  --per_device_train_batch_size 4 \
+  --gradient_accumulation_steps 4 \
+  --learning_rate 3e-5 \
+  --num_train_epochs 6 \
+  --num_warmup_steps 500 \
+  --weight_decay 0.02 \
+  --output_dir models/mc_selector_roberta\
+  --with_tracking --report_to tensorboard
+
+# chinese-roberta-wwm-ext-large
+# chinese-macbert-base
+
+
+ACCELERATE_MIXED_PRECISION=fp16 \
+python -m src.run_qa_no_trainer \
+  --model_name_or_path hfl/chinese-roberta-wwm-ext-large \
+  --train_file data_hf/qa_train.json \
+  --validation_file data_hf/qa_valid.json \
+  --max_seq_length 512 --doc_stride 256 \
+  --per_device_train_batch_size 4 \
+  --gradient_accumulation_steps 4 \
+  --learning_rate 3e-5 \
+  --num_train_epochs 8 \
+  --num_warmup_steps 1500 \
+  --weight_decay 0.02 \
+  --n_best_size 100 --max_answer_length 128 \
+  --rdrop_alpha 2.0 \
+  --ema_decay 0.9995 \
+  --seed 3407 \
+  --output_dir models/qa_reader_roberta \
+  --with_tracking 
+  
+
+
+python -m src.predict \
+  --context dataset/context.json \
+  --test dataset/test.json \
+  --out prediction.csv \
+  --mc_dir models/mc_selector_roberta \
+  --qa_dir models/qa_reader_roberta \
+  --max_length 512 --doc_stride 256 --max_answer_len 64 \
+  --mc_topk 2 --mc_temp 1.1 --mc_margin 0.05 --mc_prior 0.2
+
+
+
+
+
+
+
+
+train for Q4
+ACCELERATE_MIXED_PRECISION=fp16 \
+python -m src.run_swag_no_trainer \
+  --model_type bert \
+  --tokenizer_name hfl/chinese-roberta-wwm-ext-large \
+  --train_file data_hf/mc_train.csv \
+  --validation_file data_hf/mc_valid.csv \
+  --max_seq_length 512 \
+  --per_device_train_batch_size 4 \
+  --gradient_accumulation_steps 4 \
+  --learning_rate 1e-3 \
+  --num_train_epochs 20 \
+  --num_warmup_steps 2000 \
+  --weight_decay 0.01 \
+  --lr_scheduler_type linear \
+  --with_tracking --report_to tensorboard \
+  --output_dir models/mc_selector_bert_scratch
+
+
+#Q5 Bonus
+
+ACCELERATE_MIXED_PRECISION=fp16 \
+python -m src.run_qa_no_trainer \
+  --model_name_or_path hfl/chinese-bert-wwm-ext \
+  --train_file data_hf/qa_end2end_train.json \
+  --validation_file data_hf/qa_end2end_valid.json \
+  --max_seq_length 512 --doc_stride 256 \
+  --per_device_train_batch_size 2 \
+  --gradient_accumulation_steps 2 \
+  --learning_rate 2e-5 \
+  --num_train_epochs 5 \
+  --num_warmup_steps 1000 \
+  --weight_decay 0.01 \
+  --n_best_size 50 --max_answer_length 64 \
+  --rdrop_alpha 1.5 \
+  --ema_decay 0.999 \
+  --seed 3407 \
+  --output_dir models/qa_end2end_wwm
