@@ -5,9 +5,9 @@ echo "[download.sh] start"
 command -v gdown >/dev/null 2>&1 || { echo >&2 "gdown 未安裝"; exit 1; }
 
 # ====== 替換成你的三個 tar.gz 的 Google Drive file id ======
-SRC_TGZ_ID="1vLgzxP_NqT2Qj0jWSMTZvkbqeKFofpLG"
-QA_TGZ_ID="1bIyyDB8hzEjwTTVitKc4yr1p-kIiOyLK"
-MC_TGZ_ID="1QT3N-tzCfX0gEqvQ2efrGiYfoCPGv9_g"
+SRC_TGZ_ID="1l4iSIPRZbmAjHQVVCrebKGKJjWdnVt4l"
+QA_TGZ_ID="1rCYXag-pWfoEAqOPiieBQgsEiUPhSEX6"
+MC_TGZ_ID="1doCME6GTI8kJ1JE6itlFTVVqDFAOE-oe"
 # ==========================================================
 
 # 下載暫存＆解壓目標

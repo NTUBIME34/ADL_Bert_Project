@@ -19,6 +19,5 @@ PYTHONPATH="workspace" python -m src.predict \
   --mc_dir "workspace/mc_selector_roberta" \
   --qa_dir "workspace/qa_reader_roberta" \
   --max_length 512 --doc_stride 256 --max_answer_len 64 \
-  --mc_topk 2 --mc_temp 1.1 --mc_margin 0.05 --mc_prior 0.2
 
 echo "[run.sh] prediction saved to ${OUT}"
