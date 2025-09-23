@@ -62,6 +62,8 @@ python -m src.predict \
 
 
 
+
+
 train for Q4
 ACCELERATE_MIXED_PRECISION=fp16 \
 python -m src.run_swag_no_trainer \
@@ -100,3 +102,21 @@ python -m src.run_qa_no_trainer \
   --ema_decay 0.999 \
   --seed 3407 \
   --output_dir models/qa_end2end_wwm
+
+
+
+
+
+
+Q5 predict:
+
+python -m src.predict_e2e\
+  --context dataset/context.json \
+  --test dataset/test.json \
+  --model_dir models/qa_reader_roberta \
+  --output_csv prediction_e2e.csv \
+  --max_seq_length 512 \
+  --doc_stride 128 \
+  --per_device_eval_batch_size 16 \
+  --max_answer_length 30 \
+  --n_best_size 20
